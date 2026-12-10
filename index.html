@@ -50,7 +50,7 @@ const TRAM={"1":["#006C93","#FFFFFF"],"2":["#006C93","#FFDD00"],"3":["#FFFFFF","
 const PRESETS={
  "VT Buss":{lp:["Bino_24","Bino_19_N","Bino_16_B"],sp:{f:"Bino_19_N",len:2},fw:0,cl:"#f54900",cb:"#ffffff",bgon:false,auto:null},
  "VT spårvagn":{lp:["Bino_19_N"],sp:null,fw:30,cl:"#ffffff",cb:"#000000",bgon:true,auto:TRAM}};
-PRESETS["VT Buss, fast linjezon"]={...PRESETS["VT Buss"],cc:39};
+PRESETS["VT Buss fast Linjezon"]={...PRESETS["VT Buss"],cc:39};
 PRESETS["Valfritt fontval"]={...PRESETS["VT Buss"],all:true,sp:null};
 let P=PRESETS["VT Buss"];
 const W=160,H=19,NAMES={line:"Linje",dest:"Destination",via:"Via"};
@@ -229,7 +229,7 @@ const newPage=(o={})=>({line:"",dest:"",via:"",fl:"",fd:"",fv:"",cl:P.cl,cb:P.cb
 const autoCol=p=>{const c=P.auto&&P.auto[p.line.trim().toUpperCase()];if(!c)return false;p.cl=c[0];p.cb=c[1];p.bgon=true;return true};
 const sync=p=>{p.ui.cl.value=p.cl;p.ui.cb.value=p.cb;p.ui.bgon.checked=p.bgon};
 const draw=()=>{drawCards();update()};
-const fontList=()=>P.all?(FNT||[]):FONTS;
+const fontList=()=>P.all?[...(FNT||[])].sort((a,b)=>(a.lab||a.n).localeCompare(b.lab||b.n,"sv",{numeric:true,sensitivity:"base"})||(a.n<b.n?-1:1)):FONTS;
 const mv=(i,d)=>{[pages[i],pages[i+d]]=[pages[i+d],pages[i]];active=i+d;draw()};
 function drawCards(){
  const box=$("pages");box.replaceChildren();
