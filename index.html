@@ -54,7 +54,7 @@ const PRESETS={
  "VT Buss":{lp:["Bino_24",...BL],dp:BL,sp:null,fw:0,lim:40,cl:"#f54900",cb:"#ffffff",bgon:false,auto:null},
  "VT spårvagn":{lp:BL,dp:["Bino_24",...BL],sp:null,fw:30,lim:0,cl:"#ffffff",cb:"#000000",bgon:true,auto:TRAM}};
 PRESETS["VT Buss, fast linjezon"]={...PRESETS["VT Buss"],cc:40};
-PRESETS["Gaia en färg"]={...PRESETS["VT Buss"],lp:["Bino_24_Gaia"],dp:["Bino_19_N","Bino_16_B","Bino_13_C","Bino_11_C","Bino_08_B"],dpv:["Bino_11_C","Bino_08_B"],vp:["Bino_08_B"],two:["Bino_08_B"],lim:0,cl:"#ff8000",pl:0,pr:1,up:true,full:true,cg:2};
+PRESETS["Gaia en färg"]={...PRESETS["VT Buss"],lp:["Bino_24_Gaia"],dp:["Bino_19_N","Bino_16_B","Bino_13_C","Bino_11_C","Bino_08_B"],dpv:["Bino_11_C","Bino_08_B"],vp:["Bino_08_B"],two:["Bino_08_B"],lim:0,cl:"#ff8000",pl:0,pr:1,up:true,full:true,cg:{def:1,Bino_24_Gaia:2,Bino_19_N:2}};
 PRESETS["Gaia flerfärg"]={...PRESETS["Gaia en färg"],cl:"#f54900"};
 PRESETS["Valfri font"]={...PRESETS["VT Buss"],all:true,sp:null,lim:0};
 let P=PRESETS["VT Buss"];
@@ -122,6 +122,7 @@ function pair(dc,vc,zw,gap,same){
 }
 
 // ---- layout med CSV-reglerna (snap: via längst ner, destination längst upp)
+const cgOf=f=>{const c=P.cg;return c&&typeof c==="object"?(f.n in c?c[f.n]:c.def):c};
 function layout(t,force){
  const warns=[],pl=P.pl||0,pr=P.pr||0,pad=pl+pr,gap=CFG.gap;
  const act={line:!!t.line.trim(),dest:!!t.dest.trim(),via:!!t.via.trim()};
@@ -137,7 +138,7 @@ function layout(t,force){
     if(s){fs=fs.filter(f=>f!==s);const q=txt.trim();if(/\p{L}/u.test(q)&&q.length>P.sp.len)fs.unshift(s)}
    }
   }
-  const r=fs.map(f=>rend(f,txt,P.cg)).filter(r=>r.pix.length);
+  const r=fs.map(f=>rend(f,txt,cgOf(f))).filter(r=>r.pix.length);
   if(!r.length)warns.push(NAMES[k]+": ingen font kan rita texten");
   return r;
  };
