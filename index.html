@@ -54,8 +54,9 @@ const PRESETS={
  "VT Buss":{lp:["Bino_24",...BL],dp:BL,sp:null,fw:0,lim:40,cl:"#f54900",cb:"#ffffff",bgon:false,auto:null},
  "VT spårvagn":{lp:BL,dp:["Bino_24",...BL],sp:null,fw:30,lim:0,cl:"#ffffff",cb:"#000000",bgon:true,auto:TRAM}};
 PRESETS["VT Buss, fast linjezon"]={...PRESETS["VT Buss"],cc:40};
-PRESETS["Gaia en färg"]={...PRESETS["VT Buss"],lp:["Bino_24_Gaia"],dp:["Bino_19_N","Bino_16_B","Bino_13_C","Bino_11_C","Bino_08_B"],dpv:["Bino_11_C","Bino_08_B"],vp:["Bino_08_B"],two:["Bino_08_B"],lim:0,cl:"#ff8000",pl:0,pr:1,up:true,full:true,cg:{def:1,Bino_24_Gaia:2,Bino_19_N:2}};
+PRESETS["Gaia en färg"]={...PRESETS["VT Buss"],lp:["Bino_24_Gaia"],dp:["Bino_19_N","Bino_16_B","Bino_13_C","Bino_11_C","Bino_08_B"],dpv:["Bino_11_C","Bino_08_B"],vp:["Bino_08_B"],two:["Bino_08_B"],lim:0,cl:"#ff8000",pl:0,pr:1,full:true,cg:{def:1,Bino_24_Gaia:2,Bino_19_N:2}};
 PRESETS["Gaia flerfärg"]={...PRESETS["Gaia en färg"],cl:"#f54900"};
+PRESETS["Jönköping stombuss"]={...PRESETS["Gaia en färg"],fw:40,pr:0,cl:"#ffffff",cb:"#000000",bgon:true,ol:1,olc:"#000000",auto:{"1":["#ffffff","#ff0000"],"2":["#ffffff","#ffee00"],"3":["#ffffff","#00ff00"],"4":["#ffffff","#0044ff"]}};
 PRESETS["Valfri font"]={...PRESETS["VT Buss"],all:true,sp:null,lim:0};
 let P=PRESETS["VT Buss"];
 const W=160,H=19,NAMES={line:"Linje",dest:"Destination",via:"Via"};
@@ -160,7 +161,7 @@ function layout(t,force){
  if(P.up&&d&&v&&top.dest+d.ih+gap>top.via)top.dest=top.via-gap-d.ih;
  const rt={line:line&&line.it,dest:d&&d.it,via:v&&v.it};
  if(P.full&&d&&!v&&d.fh<=H){top.dest=(H-d.fh)>>1;rt.dest=d.ft}
- const col={line:t.cl,dest:t.cd,via:t.cv},px=new Map(),ext={},used=[];
+ const col={line:t.cl,dest:t.cd,via:t.cv},px=new Map(),ext={},used=[],lpx=[];
  for(const k of["line","dest","via"]){
   const r=items[k];if(!r)continue;
   used.push(NAMES[k]+": "+r.f.n);
@@ -172,11 +173,18 @@ function layout(t,force){
   const y0=top[k]-rt[k];let n=0,sk=0,x1=0,ya=99,yb=-1;
   for(const[x,y]of r.pix){
    const X=h+x,Y=y0+y;if(P.up&&k==="dest"&&Y<0&&X>=0&&X<W){sk++;continue}if(X<0||X>=W||Y<0||Y>=H)continue;
-   px.set(Y*W+X,col[k]);n++;ya=Math.min(ya,Y);yb=Math.max(yb,Y);
+   px.set(Y*W+X,col[k]);n++;if(k==="line")lpx.push([X,Y]);ya=Math.min(ya,Y);yb=Math.max(yb,Y);
   }
   if(n+sk<r.pix.length)warns.push(`${NAMES[k]}: texten (${r.w} px bred) går utanför skylten och beskärs`);
   else if(k!=="line"&&zw<W&&r.w>zw)warns.push(`${NAMES[k]} (${r.w} px) är bredare än sin zon (${zw} px)`);
   ext[k]=[h,h+r.w,ya,yb+1];
+ }
+ if(P.ol&&line){
+  const own=new Set(lpx.map(([x,y])=>y*W+x));
+  for(const[x,y]of lpx)for(let dy=-P.ol;dy<=P.ol;dy++)for(let dx=-P.ol;dx<=P.ol;dx++){
+   const X=x+dx,Y=y+dy,k=Y*W+X;
+   if(X>=0&&X<lw&&Y>=0&&Y<H&&!own.has(k)&&!px.has(k))px.set(k,P.olc||"#000000");
+  }
  }
  if(P.cc)for(const k of px.keys())if(k%W<P.cc)px.set(k,t.cl);
  if(ext.line)for(const k of["dest","via"])if(ext[k]&&ext[k][0]<ext.line[1])warns.push(`Linjenumret och ${NAMES[k]} överlappar`);
