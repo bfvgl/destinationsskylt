@@ -54,7 +54,7 @@ const PRESETS={
  "VT Buss":{lp:["Bino_24",...BL],dp:BL,sp:null,fw:0,lim:40,cl:"#f54900",cb:"#ffffff",bgon:false,auto:null},
  "VT spårvagn":{lp:BL,dp:["Bino_24",...BL],sp:null,fw:30,lim:0,cl:"#ffffff",cb:"#000000",bgon:true,auto:TRAM}};
 PRESETS["VT Buss, fast linjezon"]={...PRESETS["VT Buss"],cc:40};
-PRESETS["Gaia en färg"]={...PRESETS["VT Buss"],lp:["Bino_24_Gaia"],dp:["Bino_19_N","Bino_16_B","Bino_13_C","Bino_11_C","Bino_08_B"],dpv:["Bino_11_C","Bino_08_B"],vp:["Bino_08_B"],two:["Bino_08_B"],lim:0,cl:"#ff8000",pl:0,pr:1,up:true,full:true,tight:true};
+PRESETS["Gaia en färg"]={...PRESETS["VT Buss"],lp:["Bino_24_Gaia"],dp:["Bino_19_N","Bino_16_B","Bino_13_C","Bino_11_C","Bino_08_B"],dpv:["Bino_11_C","Bino_08_B"],vp:["Bino_08_B"],two:["Bino_08_B"],lim:0,cl:"#ff8000",pl:0,pr:1,up:true,full:true,cg:2};
 PRESETS["Gaia flerfärg"]={...PRESETS["Gaia en färg"],cl:"#f54900"};
 PRESETS["Valfri font"]={...PRESETS["VT Buss"],all:true,sp:null,lim:0};
 let P=PRESETS["VT Buss"];
@@ -71,8 +71,8 @@ function fext(f){
  for(const k in f.g){const[,,h,,yo,rows]=f.g[k],top=f.a-yo-h;rows.forEach((v,y)=>{if(v){a=Math.min(a,top+y);b=Math.max(b,top+y)}})}
  return f._e=a>b?[0,f.h-1]:[a,b];
 }
-function rend(f,txt,tight){
- const key=f.n+"|"+txt+"|"+(tight?1:0);let r=cache.get(key);if(r)return r;
+function rend(f,txt,cg){
+ const tight=cg!=null,key=f.n+"|"+txt+"|"+cg;let r=cache.get(key);if(r)return r;
  let pen=0,px=[],miss=[],sh=0,pr=null;
  for(const ch of txt){
   let g=f.g[ch.codePointAt(0)];
@@ -82,7 +82,7 @@ function rend(f,txt,tight){
   if(tight){
    if(ink.length){
     let lo=1e9,hi=-1e9;for(const[c]of ink){lo=Math.min(lo,c);hi=Math.max(hi,c)}
-    if(pr!==null)sh=pr+2-(pen+xo+lo);
+    if(pr!==null)sh=pr+1+cg-(pen+xo+lo);
     pr=pen+xo+hi+sh;
    }else pr=null;
   }
@@ -137,7 +137,7 @@ function layout(t,force){
     if(s){fs=fs.filter(f=>f!==s);const q=txt.trim();if(/\p{L}/u.test(q)&&q.length>P.sp.len)fs.unshift(s)}
    }
   }
-  const r=fs.map(f=>rend(f,txt,P.tight)).filter(r=>r.pix.length);
+  const r=fs.map(f=>rend(f,txt,P.cg)).filter(r=>r.pix.length);
   if(!r.length)warns.push(NAMES[k]+": ingen font kan rita texten");
   return r;
  };
